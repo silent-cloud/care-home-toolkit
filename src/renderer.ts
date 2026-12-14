@@ -1,5 +1,5 @@
 /**
- * This file will automatically be loaded by webpack and run in the "renderer" context.
+ * This file is loaded by Vite and runs in the renderer context.
  * To learn more about the differences between the "main" and the "renderer" context in
  * Electron, visit:
  *
@@ -16,5 +16,5 @@
 import './app';
 
 console.log(
-  '👋 This message is being logged by the renderer process, included via webpack',
+    '👋 This message is being logged by the renderer process, included via Vite',
 );

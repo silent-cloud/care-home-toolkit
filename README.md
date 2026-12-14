@@ -16,18 +16,22 @@ Care Home Toolkit helps teams organize information that is commonly required acr
 
 ### Prerequisites
 
-Check the project's configuration and package files for its runtime requirements before running the application.
+Install Node.js 22.13 or later and Yarn 1.22.22.
 
 ```sh
 # Install dependencies
-yarn 
+yarn install
 ```
+
+Create `.env.local` from `.env.example` and set your Supabase project URL and publishable key.
 
 ### Run the project
 
 ```sh
-npm start
+yarn start
 ```
+
+Create a distributable package with `yarn package`.
 
 ## Data and Privacy
 
