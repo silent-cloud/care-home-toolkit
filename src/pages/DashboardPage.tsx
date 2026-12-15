@@ -1,15 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     AppstoreOutlined,
     BellOutlined,
-    CalendarOutlined,
-    CommentOutlined,
     FileTextOutlined,
     HomeOutlined,
-    LogoutOutlined,
-    PlusOutlined,
     RightOutlined,
-    SettingOutlined,
+    SearchOutlined,
     TeamOutlined,
 } from '@ant-design/icons';
 import {
@@ -21,108 +17,122 @@ import {
     Col,
     Input,
     Layout,
-    Menu,
     Row,
+    Spin,
     Statistic,
-    Tag,
-    Timeline,
     Typography,
 } from 'antd';
+import type { QueryData } from '@supabase/supabase-js';
 import { useNavigate } from 'react-router';
+import AppSidebar from '../components/AppSidebar';
+import { supabase } from '../lib/supabase';
 
-const { Sider, Content, Header } = Layout;
+const { Content, Header } = Layout;
 const { Title, Text } = Typography;
 
-const residents = [
-    {
-        name: 'Margaret Wilson',
-        room: '101',
-        initials: 'MW',
-        status: 'In good health',
-        statusColor: 'success',
-        date: 'Today, 8:30 AM',
-    },
-    {
-        name: 'Robert Chen',
-        room: '102',
-        initials: 'RC',
-        status: 'Medication due',
-        statusColor: 'warning',
-        date: 'Today, 10:00 AM',
-    },
-    {
-        name: 'Dorothy Miller',
-        room: '104',
-        initials: 'DM',
-        status: 'Care plan review',
-        statusColor: 'processing',
-        date: 'Today, 11:30 AM',
-    },
-    {
-        name: 'James Foster',
-        room: '106',
-        initials: 'JF',
-        status: 'In good health',
-        statusColor: 'success',
-        date: 'Yesterday, 4:15 PM',
-    },
-];
+function getDashboardResidentsQuery() {
+    return supabase
+        .from('residents')
+        .select(
+            'id, first_name, last_name, middle_name, care_start_date, care_end_date, created_at',
+            { count: 'exact' },
+        )
+        .order('created_at', { ascending: false })
+        .limit(5);
+}
 
-const navItems = [
-    { key: 'overview', label: 'Overview', icon: <AppstoreOutlined /> },
-    { key: 'residents', label: 'Residents', icon: <TeamOutlined /> },
-    { key: 'schedule', label: 'Schedule', icon: <CalendarOutlined /> },
-    { key: 'care-plans', label: 'Care Plans', icon: <FileTextOutlined /> },
-    {
-        key: 'messages',
-        label: 'Messages',
-        icon: <CommentOutlined />,
-    },
-];
+type DashboardResident = QueryData<
+    ReturnType<typeof getDashboardResidentsQuery>
+>[number];
+
+function formatCareDate(date: string): string {
+    return new Date(`${date}T00:00:00`).toLocaleDateString();
+}
 
 function DashboardPage() {
     const navigate = useNavigate();
     const [activeNav, setActiveNav] = useState('overview');
-    const [collapsed, setCollapsed] = useState(false);
     const [query, setQuery] = useState('');
+    const [residents, setResidents] = useState<DashboardResident[]>([]);
+    const [totalResidents, setTotalResidents] = useState<number | null>(null);
+    const [residentLoadError, setResidentLoadError] = useState(false);
+    const [isLoadingResidents, setIsLoadingResidents] = useState(true);
 
+    useEffect(() => {
+        let isCurrent = true;
+
+        const loadResidents = async () => {
+            try {
+                const { data, count, error } =
+                    await getDashboardResidentsQuery();
+
+                if (error) {
+                    if (isCurrent) {
+                        setResidentLoadError(true);
+                    }
+                    return;
+                }
+
+                if (isCurrent) {
+                    setResidents(data ?? []);
+                    setTotalResidents(count);
+                }
+            } catch {
+                if (isCurrent) {
+                    setResidentLoadError(true);
+                }
+            } finally {
+                if (isCurrent) {
+                    setIsLoadingResidents(false);
+                }
+            }
+        };
+
+        void loadResidents();
+
+        return () => {
+            isCurrent = false;
+        };
+    }, []);
+
+    const normalizedQuery = query.trim().toLowerCase();
     const filteredResidents = residents.filter((resident) =>
-        `${resident.name} ${resident.room}`
+        `${resident.first_name} ${resident.middle_name ?? ''} ${resident.last_name}`
             .toLowerCase()
-            .includes(query.toLowerCase()),
+            .includes(normalizedQuery),
     );
 
     const statCards = [
         {
             title: 'Total Residents',
-            value: 24,
+            value: totalResidents ?? (isLoadingResidents ? '…' : '—'),
             suffix: 'residents',
-            detail: '+2 this month',
+            detail: residentLoadError
+                ? 'Unavailable'
+                : isLoadingResidents
+                  ? 'Loading'
+                  : 'From directory',
             icon: <TeamOutlined />,
             className: 'people',
         },
         {
             title: 'Staff On Duty',
-            value: 8,
-            suffix: 'of 12',
-            detail: 'Currently scheduled',
+            value: '—',
+            detail: 'Staff data unavailable',
             icon: <AppstoreOutlined />,
             className: 'staff',
         },
         {
             title: 'Medications Due',
-            value: 6,
-            suffix: 'today',
-            detail: '2 overdue',
+            value: '—',
+            detail: 'Medication data unavailable',
             icon: <FileTextOutlined />,
             className: 'medication',
-            warning: true,
         },
         {
             title: 'Occupancy',
-            value: 92,
-            suffix: '%',
-            detail: '22 of 24 rooms',
+            value: '—',
+            detail: 'Room data unavailable',
             icon: <HomeOutlined />,
             className: 'occupancy',
         },
@@ -130,94 +140,21 @@ function DashboardPage() {
 
     return (
         <Layout className="app-shell">
-            <Sider
-                width={232}
-                collapsedWidth={74}
-                collapsible
-                collapsed={collapsed}
-                onCollapse={setCollapsed}
-                breakpoint="lg"
-                className="sidebar"
-                trigger={null}
-            >
-                <div className="brand">
-                    <div className="brand-mark">
-                        <HomeOutlined />
-                    </div>
-                    {!collapsed && (
-                        <div className="brand-copy">
-                            <strong>Long Creek Haven Care Home</strong>
-                            <span>Care Home Management</span>
-                        </div>
-                    )}
-                </div>
-
-                <Menu
-                    mode="inline"
-                    selectedKeys={[activeNav]}
-                    items={navItems.map((item) => ({
-                        ...item,
-                        label:
-                            item.key === 'messages' ? (
-                                <span className="menu-label">
-                                    {item.label}
-                                    <Badge count={3} size="small" />
-                                </span>
-                            ) : (
-                                item.label
-                            ),
-                    }))}
-                    onClick={({ key }) => setActiveNav(key)}
-                    className="main-menu"
-                />
-
-                <Menu
-                    selectable
-                    mode="inline"
-                    selectedKeys={activeNav === 'settings' ? ['settings'] : []}
-                    items={[
-                        {
-                            key: 'settings',
-                            label: 'Settings',
-                            icon: <SettingOutlined />,
-                        },
-                    ]}
-                    onClick={({ key }) => setActiveNav(key)}
-                    className="settings-menu"
-                />
-
-                <div className="user-card">
-                    <Avatar className="user-avatar">LS</Avatar>
-                    {!collapsed && (
-                        <div className="user-info">
-                            <strong>Leah Santos</strong>
-                            <span>Administrator</span>
-                        </div>
-                    )}
-                    {!collapsed && <RightOutlined className="user-chevron" />}
-                </div>
-                <Button
-                    type="text"
-                    icon={<LogoutOutlined />}
-                    onClick={() => navigate('/login')}
-                    className="sign-out-button"
-                >
-                    {!collapsed && 'Sign out'}
-                </Button>
-            </Sider>
+            <AppSidebar activeKey={activeNav} onSelect={setActiveNav} />
 
             <Layout className="workspace">
                 <Header className="topbar">
                     <div>
                         <Text className="eyebrow">Monday, December 13</Text>
-                        <Title level={2}>Good morning, Leah</Title>
+                        <Title level={2}>Welcome Back, Leah</Title>
                     </div>
                     <div className="top-actions">
                         <Input
                             allowClear
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
-                            placeholder="Search residents"
+                            placeholder="Search"
+                            prefix={<SearchOutlined />}
                             className="resident-search"
                         />
                         <Badge dot color="#c98958">
@@ -247,17 +184,8 @@ function DashboardPage() {
                                         title={stat.title}
                                         value={stat.value}
                                         suffix={stat.suffix}
-                                        className={
-                                            stat.warning ? 'warning-stat' : ''
-                                        }
                                     />
-                                    <Text
-                                        className={
-                                            stat.warning
-                                                ? 'stat-detail warning'
-                                                : 'stat-detail'
-                                        }
-                                    >
+                                    <Text className="stat-detail">
                                         {stat.detail}
                                     </Text>
                                 </Card>
@@ -272,51 +200,97 @@ function DashboardPage() {
                                 title={
                                     <div className="panel-title">
                                         <Title level={4}>
-                                            Recent Resident Updates
+                                            Recently Added Residents
                                         </Title>
                                         <Text>
-                                            Latest activity and care records
+                                            Newest residents in the directory
                                         </Text>
                                     </div>
                                 }
                                 extra={
-                                    <Button type="link">
+                                    <Button
+                                        type="link"
+                                        onClick={() => navigate('/residents')}
+                                    >
                                         View all <RightOutlined />
                                     </Button>
                                 }
                                 variant="borderless"
                             >
-                                <div className="resident-list">
-                                    {filteredResidents.map((resident) => (
-                                        <button
-                                            className="resident-row"
-                                            key={resident.name}
-                                        >
-                                            <Avatar className="resident-avatar">
-                                                {resident.initials}
-                                            </Avatar>
-                                            <div className="resident-name">
-                                                <strong>{resident.name}</strong>
-                                                <Text>
-                                                    Room {resident.room}
-                                                </Text>
+                                {residentLoadError ? (
+                                    <Alert
+                                        type="error"
+                                        showIcon
+                                        title="Residents could not be loaded"
+                                        description="We could not load residents. Please refresh the dashboard or contact support."
+                                    />
+                                ) : isLoadingResidents ? (
+                                    <div className="empty-state">
+                                        <Spin />
+                                        <div>Loading residents…</div>
+                                    </div>
+                                ) : (
+                                    <div className="resident-list">
+                                        {filteredResidents.map((resident) => {
+                                            const name = [
+                                                resident.first_name,
+                                                resident.middle_name,
+                                                resident.last_name,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(' ');
+                                            const carePeriod = [
+                                                resident.care_start_date &&
+                                                    `From ${formatCareDate(resident.care_start_date)}`,
+                                                resident.care_end_date &&
+                                                    `To ${formatCareDate(resident.care_end_date)}`,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(' · ');
+
+                                            return (
+                                                <button
+                                                    className="resident-row"
+                                                    key={resident.id}
+                                                    onClick={() =>
+                                                        navigate(
+                                                            `/residents/${resident.id}/edit`,
+                                                        )
+                                                    }
+                                                >
+                                                    <Avatar className="resident-avatar">
+                                                        {`${resident.first_name[0] ?? ''}${resident.last_name[0] ?? ''}`.toUpperCase()}
+                                                    </Avatar>
+                                                    <div className="resident-name">
+                                                        <strong>{name}</strong>
+                                                        <Text>
+                                                            {carePeriod ||
+                                                                'Care dates not set'}
+                                                        </Text>
+                                                    </div>
+                                                    <time
+                                                        dateTime={
+                                                            resident.created_at
+                                                        }
+                                                    >
+                                                        Added{' '}
+                                                        {new Date(
+                                                            resident.created_at,
+                                                        ).toLocaleDateString()}
+                                                    </time>
+                                                    <RightOutlined className="row-chevron" />
+                                                </button>
+                                            );
+                                        })}
+                                        {filteredResidents.length === 0 && (
+                                            <div className="empty-state">
+                                                {residents.length === 0
+                                                    ? 'No residents have been added yet.'
+                                                    : 'No residents match your search.'}
                                             </div>
-                                            <Tag
-                                                color={resident.statusColor}
-                                                className="resident-status"
-                                            >
-                                                {resident.status}
-                                            </Tag>
-                                            <time>{resident.date}</time>
-                                            <RightOutlined className="row-chevron" />
-                                        </button>
-                                    ))}
-                                    {filteredResidents.length === 0 && (
-                                        <div className="empty-state">
-                                            No residents match your search.
-                                        </div>
-                                    )}
-                                </div>
+                                        )}
+                                    </div>
+                                )}
                             </Card>
                         </Col>
 
@@ -328,58 +302,14 @@ function DashboardPage() {
                                         <Title level={4}>
                                             Today’s Schedule
                                         </Title>
-                                        <Text>3 upcoming events</Text>
+                                        <Text>Schedule data unavailable</Text>
                                     </div>
-                                }
-                                extra={
-                                    <Button
-                                        aria-label="Add schedule event"
-                                        icon={<PlusOutlined />}
-                                        className="add-button"
-                                    />
                                 }
                                 variant="borderless"
                             >
-                                <Timeline
-                                    items={[
-                                        {
-                                            children: (
-                                                <div className="timeline-content">
-                                                    <strong>
-                                                        Morning medications
-                                                    </strong>
-                                                    <Text>
-                                                        09:00 · 12 residents
-                                                    </Text>
-                                                </div>
-                                            ),
-                                        },
-                                        {
-                                            children: (
-                                                <div className="timeline-content">
-                                                    <strong>
-                                                        Physical therapy
-                                                    </strong>
-                                                    <Text>
-                                                        10:30 · Dining room
-                                                    </Text>
-                                                </div>
-                                            ),
-                                        },
-                                        {
-                                            children: (
-                                                <div className="timeline-content">
-                                                    <strong>
-                                                        Family visits
-                                                    </strong>
-                                                    <Text>
-                                                        14:00 · Common area
-                                                    </Text>
-                                                </div>
-                                            ),
-                                        },
-                                    ]}
-                                />
+                                <div className="empty-state">
+                                    Schedule information is not available.
+                                </div>
                             </Card>
 
                             <Card
@@ -387,23 +317,17 @@ function DashboardPage() {
                                 title={
                                     <div className="panel-title">
                                         <Title level={4}>Care Alerts</Title>
-                                        <Text>Needs attention</Text>
+                                        <Text>Alert records unavailable</Text>
                                     </div>
                                 }
                                 variant="borderless"
                             >
                                 <div className="alert-list">
                                     <Alert
-                                        type="error"
+                                        type="info"
                                         showIcon
-                                        message="Medication overdue"
-                                        description="Robert Chen · Room 102"
-                                    />
-                                    <Alert
-                                        type="warning"
-                                        showIcon
-                                        message="Care plan review due"
-                                        description="Dorothy Miller · Room 104"
+                                        title="Care alert information is unavailable"
+                                        description="No alert details are available to display."
                                     />
                                 </div>
                             </Card>

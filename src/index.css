@@ -70,6 +70,23 @@ body {
     font-size: 20px;
 }
 
+.sidebar .brand .sidebar-toggle {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 0;
+    padding: 0;
+}
+
+.sidebar-toggle:hover {
+    background: var(--forest) !important;
+    color: #fff !important;
+}
+
 .brand-copy strong,
 .brand-copy span {
     display: block;
@@ -188,7 +205,7 @@ body {
 
 .workspace {
     min-height: 100vh;
-    margin-left: 232px;
+    margin-left: 300px;
     background: var(--background);
     transition: margin-left 0.2s;
 }
@@ -337,7 +354,7 @@ body {
 }
 
 .dashboard-grid {
-    margin-top: 2px;
+    margin-top: 16px;
 }
 
 .residents-panel,
@@ -376,7 +393,7 @@ body {
     padding: 0;
 }
 
-.residents-panel .ant-card-extra .ant-btn {
+.residents-panel .ant-card-extra .ant-btn-link {
     color: var(--forest);
     font-size: 11px;
     font-weight: 700;
@@ -386,7 +403,7 @@ body {
     width: 100%;
     min-height: 70px;
     display: grid;
-    grid-template-columns: 42px minmax(120px, 1fr) 130px 118px 16px;
+    grid-template-columns: 42px minmax(120px, 1fr) 118px 16px;
     align-items: center;
     gap: 10px;
     padding: 10px 20px;
@@ -394,7 +411,13 @@ body {
     border-bottom: 1px solid #f0f2ee;
     background: #fff;
     color: var(--foreground);
+    cursor: pointer;
     text-align: left;
+}
+
+.resident-directory-row {
+    grid-template-columns: 42px minmax(0, 1fr) 150px 118px 36px;
+    cursor: default;
 }
 
 .resident-row:last-child {
@@ -426,6 +449,15 @@ body {
     font-size: 10px;
 }
 
+.resident-care-period {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.resident-edit-button {
+    justify-self: end;
+}
+
 .resident-status {
     width: fit-content;
     margin: 0;
@@ -450,6 +482,24 @@ body {
     padding: 34px 20px;
     color: var(--muted);
     text-align: center;
+}
+
+.resident-form-card {
+    max-width: 760px;
+}
+
+.resident-form-content {
+    padding: 24px;
+}
+
+.resident-form-notice {
+    margin-bottom: 20px;
+}
+
+.resident-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
 }
 
 .right-column {
@@ -534,6 +584,10 @@ body {
         margin-left: 74px;
     }
 
+    .sidebar-toggle {
+        display: none;
+    }
+
     .brand {
         justify-content: center;
     }
@@ -549,7 +603,7 @@ body {
 }
 
 @media (max-width: 700px) {
-    .app-shell {
+    .app-shell.ant-layout {
         display: block;
     }
 
@@ -577,22 +631,29 @@ body {
     }
 
     .main-menu {
-        display: flex;
-        justify-content: space-around;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
-    .main-menu .ant-menu-item {
-        width: 54px;
+    .main-menu::before,
+    .main-menu::after {
+        display: none;
+    }
+
+    .sidebar .main-menu.ant-menu-inline-collapsed > .ant-menu-item {
+        width: 100%;
         height: 50px;
         margin: 0;
+        min-width: 0;
     }
 
     .main-menu .ant-menu-title-content {
         display: none;
     }
 
-    .workspace,
-    .ant-layout-sider-collapsed + .workspace {
+    .app-shell.ant-layout > .workspace {
+        width: 100%;
+        min-width: 0;
         margin-left: 0;
     }
 
@@ -602,11 +663,11 @@ body {
     }
 
     .topbar h2 {
-        font-size: 20px;
+        font-size: clamp(18px, 5vw, 20px);
     }
 
     .resident-search {
-        width: 42px;
+        width: clamp(72px, 20vw, 110px);
     }
 
     .resident-search input {
@@ -617,11 +678,28 @@ body {
         padding: 0 12px 82px;
     }
 
+    .residents-panel .ant-card-head {
+        padding-inline: 14px;
+    }
+
+    .resident-form-content {
+        padding: 16px;
+    }
+
+    .panel-title h4 {
+        font-size: clamp(13px, 4vw, 15px);
+    }
+
     .resident-row {
         grid-template-columns: 42px 1fr 16px;
     }
 
+    .resident-directory-row {
+        grid-template-columns: 42px minmax(0, 1fr) 36px;
+    }
+
     .resident-status,
+    .resident-care-period,
     .resident-row time {
         display: none;
     }

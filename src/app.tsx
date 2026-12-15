@@ -3,7 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { ConfigProvider } from 'antd';
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import DashboardPage from './pages/DashboardPage';
+import EditResidentPage from './pages/EditResidentPage';
 import LoginPage from './pages/LoginPage';
+import NewResidentPage from './pages/NewResidentPage';
+import ResidentsPage from './pages/ResidentsPage';
 import './index.css';
 
 function App() {
@@ -30,6 +33,15 @@ function App() {
                     />
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/dashboard" element={<DashboardPage />} />
+                    <Route path="/residents" element={<ResidentsPage />} />
+                    <Route
+                        path="/residents/new"
+                        element={<NewResidentPage />}
+                    />
+                    <Route
+                        path="/residents/:residentId/edit"
+                        element={<EditResidentPage />}
+                    />
                     <Route
                         path="*"
                         element={<Navigate to="/login" replace />}
