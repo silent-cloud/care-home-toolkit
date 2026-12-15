@@ -19,6 +19,7 @@ import {
 import type { QueryData } from '@supabase/supabase-js';
 import { useNavigate } from 'react-router';
 import AppSidebar from '../components/AppSidebar';
+import { useAdminContext } from '../contexts/AdminContext';
 import { supabase } from '../lib/supabase';
 
 const { Content, Header } = Layout;
@@ -56,6 +57,7 @@ type ResidentRecord = QueryData<ReturnType<typeof getResidentsQuery>>[number];
 
 function ResidentsPage() {
     const navigate = useNavigate();
+    const { isAdmin } = useAdminContext();
     const [activeNav, setActiveNav] = useState('residents');
     const [query, setQuery] = useState('');
     const [residents, setResidents] = useState<ResidentRecord[]>([]);
@@ -137,7 +139,6 @@ function ResidentsPage() {
             <Layout className="workspace">
                 <Header className="topbar">
                     <div>
-                        <Text className="eyebrow">Care home directory</Text>
                         <Title level={2}>Residents</Title>
                     </div>
                     <div className="top-actions">
@@ -173,13 +174,15 @@ function ResidentsPage() {
                             </div>
                         }
                         extra={
-                            <Button
-                                type="primary"
-                                icon={<PlusOutlined />}
-                                onClick={() => navigate('/residents/new')}
-                            >
-                                Add resident
-                            </Button>
+                            isAdmin ? (
+                                <Button
+                                    type="primary"
+                                    icon={<PlusOutlined />}
+                                    onClick={() => navigate('/residents/new')}
+                                >
+                                    Add resident
+                                </Button>
+                            ) : null
                         }
                         variant="borderless"
                     >
@@ -283,17 +286,19 @@ function ResidentsPage() {
                                                     resident.created_at,
                                                 ).toLocaleDateString()}
                                             </time>
-                                            <Button
-                                                type="text"
-                                                className="resident-edit-button"
-                                                aria-label={`Edit ${name}`}
-                                                icon={<EditOutlined />}
-                                                onClick={() =>
-                                                    navigate(
-                                                        `/residents/${resident.id}/edit`,
-                                                    )
-                                                }
-                                            />
+                                            {isAdmin && (
+                                                <Button
+                                                    type="text"
+                                                    className="resident-edit-button"
+                                                    aria-label={`Edit ${name}`}
+                                                    icon={<EditOutlined />}
+                                                    onClick={() =>
+                                                        navigate(
+                                                            `/residents/${resident.id}/edit`,
+                                                        )
+                                                    }
+                                                />
+                                            )}
                                         </div>
                                     );
                                 })}

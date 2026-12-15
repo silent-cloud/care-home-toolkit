@@ -420,6 +420,37 @@ body {
     cursor: default;
 }
 
+.employee-directory-row {
+    grid-template-columns: 42px minmax(0, 1fr) 110px 36px;
+    cursor: default;
+}
+
+.employee-directory-row:hover {
+    background: #fafbf8;
+}
+
+.employee-profile {
+    min-width: 0;
+}
+
+.employee-profile strong,
+.employee-profile > span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.employee-profile strong {
+    font-size: 12px;
+}
+
+.employee-profile > span,
+.employee-created {
+    color: var(--muted);
+    font-size: 10px;
+}
+
 .resident-row:last-child {
     border-bottom: 0;
 }
@@ -632,7 +663,7 @@ body {
 
     .main-menu {
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 
     .main-menu::before,
@@ -700,8 +731,13 @@ body {
 
     .resident-status,
     .resident-care-period,
-    .resident-row time {
+    .resident-row time,
+    .employee-created {
         display: none;
+    }
+
+    .employee-directory-row {
+        grid-template-columns: 42px minmax(0, 1fr) 36px;
     }
 }
 

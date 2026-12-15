@@ -118,7 +118,6 @@ function NewResidentPage() {
             <Layout className="workspace">
                 <Header className="topbar">
                     <div>
-                        <Text className="eyebrow">Care home directory</Text>
                         <Title level={2}>Add resident</Title>
                     </div>
                     <Button

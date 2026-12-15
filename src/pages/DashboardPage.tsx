@@ -25,6 +25,7 @@ import {
 import type { QueryData } from '@supabase/supabase-js';
 import { useNavigate } from 'react-router';
 import AppSidebar from '../components/AppSidebar';
+import { useAdminContext } from '../contexts/AdminContext';
 import { supabase } from '../lib/supabase';
 
 const { Content, Header } = Layout;
@@ -51,6 +52,14 @@ function formatCareDate(date: string): string {
 
 function DashboardPage() {
     const navigate = useNavigate();
+    const {
+        user,
+        employee,
+        displayName,
+        roleLabel,
+        isAdmin,
+        error: accountError,
+    } = useAdminContext();
     const [activeNav, setActiveNav] = useState('overview');
     const [query, setQuery] = useState('');
     const [residents, setResidents] = useState<DashboardResident[]>([]);
@@ -96,6 +105,10 @@ function DashboardPage() {
     }, []);
 
     const normalizedQuery = query.trim().toLowerCase();
+    const greetingName =
+        employee?.first_name?.trim() ||
+        user?.email?.split('@')[0] ||
+        displayName;
     const filteredResidents = residents.filter((resident) =>
         `${resident.first_name} ${resident.middle_name ?? ''} ${resident.last_name}`
             .toLowerCase()
@@ -145,8 +158,7 @@ function DashboardPage() {
             <Layout className="workspace">
                 <Header className="topbar">
                     <div>
-                        <Text className="eyebrow">Monday, December 13</Text>
-                        <Title level={2}>Welcome Back, Leah</Title>
+                        <Title level={2}>Welcome back, {greetingName}</Title>
                     </div>
                     <div className="top-actions">
                         <Input
@@ -168,6 +180,14 @@ function DashboardPage() {
                 </Header>
 
                 <Content className="dashboard">
+                    {accountError && (
+                        <Alert
+                            type="error"
+                            showIcon
+                            title="Account details could not be loaded"
+                            description={accountError}
+                        />
+                    )}
                     <Row gutter={[14, 14]} className="stats-grid">
                         {statCards.map((stat) => (
                             <Col xs={24} sm={12} xl={6} key={stat.title}>
@@ -252,7 +272,14 @@ function DashboardPage() {
                                                 <button
                                                     className="resident-row"
                                                     key={resident.id}
+                                                    disabled={!isAdmin}
+                                                    title={
+                                                        isAdmin
+                                                            ? undefined
+                                                            : 'Only administrators can edit resident records.'
+                                                    }
                                                     onClick={() =>
+                                                        isAdmin &&
                                                         navigate(
                                                             `/residents/${resident.id}/edit`,
                                                         )

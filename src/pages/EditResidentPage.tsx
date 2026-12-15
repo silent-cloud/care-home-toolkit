@@ -349,7 +349,6 @@ function EditResidentPage() {
             <Layout className="workspace">
                 <Header className="topbar">
                     <div>
-                        <Text className="eyebrow">Care home directory</Text>
                         <Title level={2}>Edit resident</Title>
                     </div>
                     <Button

@@ -22,14 +22,29 @@ export type Database = {
             employees: {
                 Row: {
                     user_id: string;
+                    first_name: string | null;
+                    last_name: string | null;
+                    email: string | null;
+                    job_title: string | null;
+                    is_active: boolean;
                     created_at: string;
                 };
                 Insert: {
                     user_id: string;
+                    first_name?: string | null;
+                    last_name?: string | null;
+                    email?: string | null;
+                    job_title?: string | null;
+                    is_active?: boolean;
                     created_at?: string;
                 };
                 Update: {
                     user_id?: string;
+                    first_name?: string | null;
+                    last_name?: string | null;
+                    email?: string | null;
+                    job_title?: string | null;
+                    is_active?: boolean;
                     created_at?: string;
                 };
                 Relationships: [];
